@@ -1,0 +1,310 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ivory: #f5ecdd;
+  --color-amber: #dda45c;
+  --color-umber: #17110b;
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --ease-settle: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: var(--color-umber);
+  color: var(--color-ivory);
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  /* before the camera opens: lamplight, not scenery */
+  background: radial-gradient(120% 90% at 50% 38%, #4a3622 0%, #2a1e13 48%, var(--color-umber) 100%);
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-settle);
+}
+.camera[data-live='true'] {
+  opacity: 1;
+}
+
+/* Keeps ivory text at 4.5:1 or better even over a white wall. The middle stays clear. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      rgb(23 15 8 / 0.74) 0,
+      rgb(23 15 8 / 0.67) 110px,
+      rgb(23 15 8 / 0.34) 165px,
+      rgb(23 15 8 / 0.1) 215px,
+      rgb(23 15 8 / 0) 260px
+    ),
+    linear-gradient(to bottom, rgb(23 15 8 / 0.7) 0, rgb(23 15 8 / 0.67) 48px, rgb(23 15 8 / 0.2) 84px, rgb(23 15 8 / 0) 120px);
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-settle);
+}
+.vignette[data-live='true'] {
+  opacity: 1;
+}
+
+/* On phones the sentence stacks above the controls, so the shade reaches higher. */
+@media (max-width: 1080px) {
+  .vignette {
+    background:
+      linear-gradient(to top, rgb(23 15 8 / 0.74) 0, rgb(23 15 8 / 0.67) 230px, rgb(23 15 8 / 0.2) 300px, rgb(23 15 8 / 0) 370px),
+      linear-gradient(to bottom, rgb(23 15 8 / 0.7) 0, rgb(23 15 8 / 0.67) 48px, rgb(23 15 8 / 0.2) 84px, rgb(23 15 8 / 0) 120px);
+  }
+}
+
+.ui {
+  text-shadow: 0 0 14px rgb(23 15 8 / 0.55);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(20px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+    max(28px, env(safe-area-inset-left));
+}
+
+.ui-foot {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 40rem) 1fr;
+  align-items: end;
+}
+.ui-line {
+  grid-column: 2;
+  text-align: center;
+  padding-bottom: 14px;
+}
+.ui-actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 20px;
+  white-space: nowrap;
+}
+
+.line {
+  font-size: clamp(1.4rem, 1.1rem + 1.1vw, 2rem);
+  font-weight: 350;
+  font-style: italic;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* Gesture guide: down the right edge, the current step lit. */
+.guide {
+  position: absolute;
+  inset: 84px 0 104px auto;
+  display: flex;
+  align-items: center;
+  padding: 0 max(28px, env(safe-area-inset-right)) 0 190px;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    rgb(23 15 8 / 0.72) 0,
+    rgb(23 15 8 / 0.67) 270px,
+    rgb(23 15 8 / 0.4) 340px,
+    rgb(23 15 8 / 0.13) 410px,
+    rgb(23 15 8 / 0) 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+.guide ol {
+  display: grid;
+  gap: clamp(8px, 2.4vh, 26px);
+}
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  text-align: right;
+}
+.step-text {
+  width: 180px;
+}
+.step-title {
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  transition: color 0.4s var(--ease-settle);
+}
+.step-detail {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.step-hand {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  opacity: 0.6;
+  transform: scale(0.86);
+  transition:
+    opacity 0.4s var(--ease-settle),
+    transform 0.5s var(--ease-settle);
+}
+.step[aria-current] .step-title {
+  color: var(--color-amber);
+}
+.step[aria-current] .step-hand {
+  opacity: 1;
+  transform: none;
+}
+.step[aria-current] [data-motion='sway'] img {
+  animation: sway 2.6s ease-in-out infinite;
+}
+.step[aria-current] [data-motion='rise'] img {
+  animation: rise 1s var(--ease-settle);
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+@keyframes rise {
+  0% {
+    transform: translateY(5px);
+  }
+  60% {
+    transform: translateY(-4px);
+  }
+}
+/* Narrow screens keep the pictures; the sentence below carries the words. */
+@media (max-width: 860px) {
+  .guide {
+    inset: 84px 0 300px auto;
+    padding: 0 10px 0 26px;
+    background: linear-gradient(to left, rgb(23 15 8 / 0.6) 0, rgb(23 15 8 / 0) 100%);
+  }
+  .step-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .step-hand {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (max-height: 560px) {
+  .step-detail {
+    display: none;
+  }
+  .step-hand {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+button {
+  min-height: 44px;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.invite {
+  margin-top: 10px;
+  padding: 0 4px;
+  font-size: 1.125rem;
+  color: var(--color-amber);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  transition:
+    color 0.2s var(--ease-settle),
+    text-underline-offset 0.3s var(--ease-settle);
+}
+.invite:hover {
+  color: var(--color-ivory);
+  text-underline-offset: 10px;
+}
+
+.quiet {
+  font-size: 15px;
+  transition: color 0.2s var(--ease-settle);
+}
+.quiet:hover {
+  color: var(--color-amber);
+}
+
+.indicator {
+  width: 32px;
+  height: 12px;
+  fill: var(--color-ivory);
+  opacity: 0.55;
+  transition:
+    opacity 0.4s var(--ease-settle),
+    fill 0.4s var(--ease-settle);
+}
+.indicator[data-status='tracking'] {
+  fill: var(--color-amber);
+  opacity: 1;
+}
+.indicator[data-status='loading'],
+.indicator[data-status='searching'] {
+  animation: breathe 2.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@media (max-width: 1080px) {
+  .ui-foot {
+    grid-template-columns: 1fr;
+  }
+  .ui-line,
+  .ui-actions {
+    grid-column: 1;
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator,
+  .step-hand img {
+    animation: none !important;
+  }
+  .camera,
+  .invite {
+    transition-duration: 0.2s;
+  }
+}
